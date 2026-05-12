@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFFFFF">
+<title>Atro Budget</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{font-family:'DM Sans','Segoe UI',sans-serif;background:#F5F7FA;color:#1A2332;min-height:100vh;min-height:100dvh}
+input::placeholder{color:#A0AEC0}
+input:focus{border-color:#00A651!important;outline:none}
+::-webkit-scrollbar{width:0}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}50%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes achievePop{0%{transform:translateY(100px) scale(.8);opacity:0}40%{transform:translateY(-10px) scale(1.05)}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;background:#FFFFFF;position:relative;overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
+.header{padding:20px 20px 16px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#00A651 0%,#008C44 40%,#0072BC 100%);border-radius:0 0 24px 24px;box-shadow:0 4px 20px rgba(0,114,188,.2)}
+.logo{font-size:22px;font-weight:700;letter-spacing:-.5px;transition:all .6s}
+.logo .atro{font-weight:800;letter-spacing:1.5px;color:#fff}
+.logo .budget{font-weight:500;color:rgba(255,255,255,.85)}
+.logo.green .atro{color:#fff;text-shadow:0 0 20px rgba(255,255,255,.4)}
+.logo.green .budget{color:rgba(255,255,255,.9)}
+.sync-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:3px 8px;border-radius:10px;font-weight:600}
+.sync-ok{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.sync-loading{background:rgba(255,255,255,.15);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.2)}
+.sync-err{background:rgba(220,53,69,.3);color:#fff;border:1px solid rgba(220,53,69,.4)}
+.date-text{font-size:12px;color:rgba(255,255,255,.75);font-weight:500}
+.card{margin:0 16px 16px;padding:20px;border-radius:16px;background:#FFFFFF;border:1px solid #E8ECF1;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.label{font-size:12px;color:#8C8C8C;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.mini-card{flex:1;padding:14px;border-radius:12px;background:#F5F7FA;border:1px solid #E8ECF1}
+.input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid #E0E4EA;background:#F5F7FA;color:#1A2332;font-size:18px;font-weight:600;outline:none;box-sizing:border-box;font-family:inherit}
+.input-sm{font-size:14px;font-weight:400}
+.btn-primary{width:100%;padding:16px;border-radius:14px;border:none;background:linear-gradient(135deg,#00A651,#0072BC);color:#fff;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.3px;font-family:inherit;box-shadow:0 4px 16px rgba(0,114,188,.25)}
+.btn-primary:disabled{opacity:.4;box-shadow:none}
+.btn-primary:active{transform:scale(.98)}
+.entry-row{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid #F0F2F5;gap:12px}
+.cat-btn{padding:12px 14px;border-radius:12px;border:1px solid #E0E4EA;background:#F5F7FA;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .15s;min-width:72px}
+.cat-btn.sel{border:2px solid #00A651;background:rgba(0,166,81,.1)}
+.cat-btn.sel-warn{border:2px solid #DC3545;background:rgba(220,53,69,.08)}
+.nav{position:sticky;top:0;z-index:50;display:flex;justify-content:space-around;padding:10px 8px;background:#fff;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,#00A651,#0072BC) 1;box-shadow:0 4px 12px rgba(0,0,0,.04)}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:#8C8C8C;cursor:pointer;font-size:11px;font-weight:500;padding:4px 12px;transition:color .2s;font-family:inherit}
+.nav-btn.active{color:#00A651;font-weight:700}
+.nav-btn .icon{font-size:20px}
+.quick-btn{padding:8px 14px;border-radius:8px;border:1px solid #E0E4EA;background:#F5F7FA;color:#1A2332;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.quick-btn.sel{background:rgba(0,166,81,.12);border-color:#00A651;color:#00A651}
+.bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.achieve-card{padding:12px;border-radius:10px;background:#F5F7FA;border:1px solid #E8ECF1;opacity:.4}
+.achieve-card.unlocked{background:rgba(0,166,81,.08);border:1px solid rgba(0,166,81,.25);opacity:1}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.9);z-index:100}
+.achievement-popup{position:fixed;bottom:80px;left:16px;right:16px;padding:16px 20px;border-radius:16px;z-index:100;background:linear-gradient(135deg,rgba(0,166,81,.1),rgba(0,114,188,.06));border:1px solid rgba(0,166,81,.25);box-shadow:0 8px 32px rgba(0,166,81,.15);animation:achievePop .5s ease;display:flex;align-items:center;gap:14px}
+.month-nav{padding:0 16px 8px;display:flex;align-items:center;gap:8px}
+.month-btn{background:none;border:none;color:#8C8C8C;cursor:pointer;font-size:18px;padding:4px 8px}
+.type-toggle{margin:0 16px 16px;display:flex;border-radius:12px;overflow:hidden;background:#F5F7FA;border:1px solid #E0E4EA}
+.type-btn{flex:1;padding:12px;border:none;cursor:pointer;font-weight:700;font-size:14px;background:transparent;color:#8C8C8C;font-family:inherit;transition:all .2s}
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:16px}
+.spinner{width:36px;height:36px;border:3px solid rgba(0,114,188,.15);border-top-color:#00A651;border-right-color:#0072BC;border-radius:50%;animation:spin .8s linear infinite}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading-screen"><div class="spinner"></div><div style="color:#8C8C8C;font-size:14px">Veriler yükleniyor...</div></div></div>
+<script>
+(function(){
+"use strict";
+
+const API_URL = "https://script.google.com/macros/s/AKfycbyHU-U_G790tGfjMvCXfNd7VX9fZAGbtFgvuwbqCzu3FmIjgHzsW9GcuPikJcGA-WRo3w/exec";
+
+let syncStatus = "loading";
+let lastSync = null;
+
+async function apiCall(params) {
+  try {
+    const url = new URL(API_URL);
+    Object.entries(params).forEach(([k,v]) => url.searchParams.append(k, typeof v === "object" ? JSON.stringify(v) : v));
+    const res = await fetch(url.toString());
+    const data = await res.json();
+    if (data.success) { syncStatus = "ok"; lastSync = new Date(); }
+    else { syncStatus = "error"; }
+    return data;
+  } catch(e) {
+    syncStatus = "error";
+    console.error("API error:", e);
+    return { success: false, error: e.toString() };
+  }
+}
+
+async function cloudGetAll() { return await apiCall({ action: "getAll" }); }
+async function cloudAdd(entry) { return await apiCall({ action: "add", entry: JSON.stringify(entry) }); }
+async function cloudDelete(id) { return await apiCall({ action: "delete", id: id }); }
+async function cloudGetSettings() { return await apiCall({ action: "getSettings" }); }
+async function cloudSaveSettings(s) {
+  const p = { action: "saveSettings" };
+  if (s.dailyLimit !== undefined) p.dailyLimit = s.dailyLimit;
+  if (s.savingsGoal !== undefined) p.savingsGoal = s.savingsGoal;
+  if (s.unlockedAchievements !== undefined) p.unlockedAchievements = JSON.stringify(s.unlockedAchievements);
+  if (s.streakRecord !== undefined) p.streakRecord = s.streakRecord;
+  return await apiCall(p);
+}
+
+// Colors
+const C = {
+  green: "#00A651",
+  greenLight: "#00C060",
+  greenBg: "rgba(0,166,81,.06)",
+  greenBorder: "rgba(0,166,81,.15)",
+  blue: "#0072BC",
+  blueBg: "rgba(0,114,188,.06)",
+  blueBorder: "rgba(0,114,188,.15)",
+  red: "#DC3545",
+  redBg: "rgba(220,53,69,.06)",
+  redBorder: "rgba(220,53,69,.15)",
+  redWarn: "#FF4466",
+  gray: "#8C8C8C",
+  text: "#1A2332",
+  textLight: "#5A6577",
+  bg: "#F5F7FA",
+  white: "#FFFFFF",
+  border: "#E8ECF1",
+  gold: "#F59E0B",
+  goldBg: "rgba(245,158,11,.08)"
+};
+
+const CATS={expense:[
+{id:"yakit",label:"Yakıt",icon:"⛽",color:"#E85D4A"},
+{id:"yemek",label:"Yemek",icon:"🍽️",color:"#E8964A"},
+{id:"icki_sigara",label:"İçki & Sigara",icon:"🚬",color:"#DC3545",warn:true},
+{id:"market",label:"Market",icon:"🛒",color:"#D4A843"},
+{id:"fatura",label:"Fatura",icon:"📄",color:"#0072BC"},
+{id:"ulasim",label:"Ulaşım",icon:"🚌",color:"#5BA3CF"},
+{id:"kisisel",label:"Kişisel",icon:"👤",color:"#8B6FC0"},
+{id:"saglik",label:"Sağlık",icon:"💊",color:"#00A651"},
+{id:"diger_g",label:"Diğer",icon:"📦",color:"#8C8C8C"}
+],income:[
+{id:"maas",label:"Maaş",icon:"💰",color:"#00A651"},
+{id:"ek_gelir",label:"Ek Gelir",icon:"💵",color:"#008C44"},
+{id:"diger_i",label:"Diğer",icon:"🎁",color:"#0072BC"}
+]};
+
+const MO=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const DA=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+
+const ACHV=[
+{id:"first_entry",label:"İlk Adım",desc:"İlk kaydını girdin!",icon:"🌱",ck:(d)=>d.entries.length>=1},
+{id:"streak_3",label:"3 Gün Seri",desc:"3 gün üst üste limitin altında!",icon:"🔥",ck:(d,st)=>st>=3},
+{id:"streak_7",label:"1 Hafta Seri",desc:"7 gün üst üste limitin altında!",icon:"⚡",ck:(d,st)=>st>=7},
+{id:"streak_14",label:"2 Hafta Seri",desc:"14 gün! Demir irade!",icon:"💎",ck:(d,st)=>st>=14},
+{id:"streak_30",label:"1 Ay Seri",desc:"30 gün! Efsane!",icon:"👑",ck:(d,st)=>st>=30},
+{id:"no_vice_7",label:"Temiz 1 Hafta",desc:"7 gün İçki & Sigara harcaman yok!",icon:"🌿",ck:(d,s,vf)=>vf>=7},
+{id:"sav_50",label:"Yarı Yolda",desc:"Birikim hedefinin %50'sine ulaştın!",icon:"🎯",ck:(d,s,v,sp)=>sp>=50},
+{id:"sav_100",label:"Hedef Tamam!",desc:"Birikim hedefini tutturdun!",icon:"🏆",ck:(d,s,v,sp)=>sp>=100}
+];
+
+let state={entries:[],savingsGoal:0,dailyLimit:0,unlockedAchievements:[],streakRecord:0};
+let view="home",entryType="expense",selCat=null,selMonth;
+let achieveTimer=null,newAchieve=null,saving=false;
+
+function fmt(n){return new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",minimumFractionDigits:0,maximumFractionDigits:0}).format(n)}
+function mkey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function dkey(d){return mkey(d)+"-"+String(d.getDate()).padStart(2,"0")}
+function dim(y,m){return new Date(y,m+1,0).getDate()}
+function catInfo(id){const a=[...CATS.expense,...CATS.income];return a.find(c=>c.id===id)||{label:"?",icon:"❓",color:"#888"}}
+
+function el(tag,attrs,children){
+  const e=document.createElement(tag);
+  if(attrs)Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="style"&&typeof v==="object")Object.assign(e.style,v);
+    else if(k.startsWith("on"))e.addEventListener(k.slice(2).toLowerCase(),v);
+    else if(k==="className")e.className=v;
+    else if(k==="innerHTML")e.innerHTML=v;
+    else e.setAttribute(k,v);
+  });
+  if(children){
+    if(typeof children==="string")e.textContent=children;
+    else if(Array.isArray(children))children.forEach(c=>{if(c)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});
+    else e.appendChild(children);
+  }
+  return e;
+}
+
+function calcStreak(now){
+  if(state.dailyLimit<=0)return 0;let s=0;const tk=dkey(now);
+  const todayT=state.entries.filter(e=>e.type==="expense"&&dkey(new Date(e.date))===tk).reduce((a,e)=>a+e.amount,0);
+  if(todayT<=state.dailyLimit)s=1;
+  let d=new Date(now);d.setDate(d.getDate()-1);
+  for(let i=0;i<365;i++){const k=dkey(d);const dt=state.entries.filter(e=>e.type==="expense"&&dkey(new Date(e.date))===k).reduce((a,e)=>a+e.amount,0);if(dt<=state.dailyLimit)s++;else break;d.setDate(d.getDate()-1);}
+  return s;
+}
+function calcViceFree(now){
+  let days=0;let d=new Date(now);
+  for(let i=0;i<365;i++){const k=dkey(d);if(state.entries.some(e=>e.catId==="icki_sigara"&&dkey(new Date(e.date))===k))break;days++;d.setDate(d.getDate()-1);}
+  return days;
+}
+function checkAchievements(){
+  const now=new Date();const [sy,sm]=selMonth.split("-").map(Number);
+  const me=state.entries.filter(e=>{const d=new Date(e.date);return d.getFullYear()===sy&&d.getMonth()+1===sm});
+  const totI=me.filter(e=>e.type==="income").reduce((s,e)=>s+e.amount,0);
+  const totE=me.filter(e=>e.type==="expense").reduce((s,e)=>s+e.amount,0);
+  const bal=totI-totE;const streak=calcStreak(now);const viceFree=calcViceFree(now);
+  const savPct=state.savingsGoal>0?Math.max(0,(bal/state.savingsGoal)*100):0;
+  const ul=[...(state.unlockedAchievements||[])];let found=null;
+  ACHV.forEach(a=>{if(!ul.includes(a.id)&&a.ck(state,streak,viceFree,savPct)){ul.push(a.id);found=a}});
+  if(found){newAchieve=found;if(achieveTimer)clearTimeout(achieveTimer);achieveTimer=setTimeout(()=>{newAchieve=null;render()},3000);}
+  state.unlockedAchievements=ul;if(streak>(state.streakRecord||0))state.streakRecord=streak;
+}
+
+function render(){
+  const app=document.getElementById("app");app.innerHTML="";const now=new Date();
+  const [sy,sm]=selMonth.split("-").map(Number);
+  const me=state.entries.filter(e=>{const d=new Date(e.date);return d.getFullYear()===sy&&d.getMonth()+1===sm});
+  const totI=me.filter(e=>e.type==="income").reduce((s,e)=>s+e.amount,0);
+  const totE=me.filter(e=>e.type==="expense").reduce((s,e)=>s+e.amount,0);
+  const bal=totI-totE;const tk=dkey(now);
+  const todayE=state.entries.filter(e=>e.type==="expense"&&dkey(new Date(e.date))===tk);
+  const todayT=todayE.reduce((s,e)=>s+e.amount,0);
+  const underLim=state.dailyLimit>0&&todayT<=state.dailyLimit;
+  const overLim=state.dailyLimit>0&&todayT>state.dailyLimit;
+  const todayPct=state.dailyLimit>0?Math.min(100,(todayT/state.dailyLimit)*100):0;
+  const viceT=me.filter(e=>e.catId==="icki_sigara").reduce((s,e)=>s+e.amount,0);
+  const streak=calcStreak(now);const viceFree=calcViceFree(now);
+  const savPct=state.savingsGoal>0?Math.max(0,(bal/state.savingsGoal)*100):0;
+  const isGreen=underLim&&state.dailyLimit>0;
+
+  const syncBadge=el("div",{className:"sync-badge "+(syncStatus==="ok"?"sync-ok":syncStatus==="loading"?"sync-loading":"sync-err")},
+    syncStatus==="ok"?"☁️ Senkron":syncStatus==="loading"?"⏳ Yükleniyor...":"⚠️ Bağlantı hatası");
+  const hdr=el("div",{className:"header"},[
+    el("div",{style:{display:"flex",flexDirection:"column",gap:"4px"}},[
+      el("div",{className:"logo"+(isGreen?" green":""),innerHTML:"<span class='atro'>ATRO</span> <span class='budget'>Budget</span>"}),
+      syncBadge
+    ]),
+    el("div",{className:"date-text"},DA[now.getDay()]+", "+now.getDate()+" "+MO[now.getMonth()])
+  ]);
+  app.appendChild(hdr);
+
+  if(view==="home")renderHome(app,now,sy,sm,me,totI,totE,bal,todayT,underLim,overLim,todayPct,viceT,streak,viceFree,savPct,isGreen);
+  else if(view==="add")renderAdd(app,now,todayT,viceT,viceFree);
+  else if(view==="stats")renderStats(app,now,sy,sm,me,totI,totE,viceT,streak,savPct);
+  else if(view==="settings")renderSettings(app);
+
+  // Nav - TOP position, right after header
+  const nav=el("div",{className:"nav"});
+  [{id:"home",icon:"🏠",label:"Ana Sayfa"},{id:"add",icon:"➕",label:"Ekle"},{id:"stats",icon:"📊",label:"İstatistik"},{id:"settings",icon:"⚙️",label:"Ayarlar"}].forEach(t=>{
+    nav.appendChild(el("button",{className:"nav-btn"+(view===t.id?" active":""),onClick:()=>{view=t.id;render()}},[
+      el("span",{className:"icon"},t.icon),el("span",null,t.label)
+    ]));
+  });
+  app.appendChild(nav);
+
+  if(newAchieve){
+    app.appendChild(el("div",{className:"achievement-popup"},[
+      el("span",{style:{fontSize:"36px"}},newAchieve.icon),
+      el("div",{style:{flex:"1"}},[
+        el("div",{style:{fontSize:"14px",fontWeight:"800",color:C.green}},"Başarı Açıldı!"),
+        el("div",{style:{fontSize:"13px",fontWeight:"600",color:C.text}},newAchieve.label),
+        el("div",{style:{fontSize:"11px",color:C.gray}},newAchieve.desc)
+      ])
+    ]));
+  }
+}
+
+// ===== HOME =====
+function renderHome(app,now,sy,sm,me,totI,totE,bal,todayT,underLim,overLim,todayPct,viceT,streak,viceFree,savPct,isGreen){
+  app.appendChild(el("div",{className:"month-nav"},[
+    el("button",{className:"month-btn",onClick:()=>{const d=new Date(sy,sm-2,1);selMonth=mkey(d);render()}},"‹"),
+    el("span",{style:{fontSize:"15px",fontWeight:"600",flex:"1",textAlign:"center",color:C.blue}},MO[sm-1]+" "+sy),
+    el("button",{className:"month-btn",onClick:()=>{const d=new Date(sy,sm,1);if(d<=now){selMonth=mkey(d);render()}}},"›")
+  ]));
+
+  // Daily limit
+  if(state.dailyLimit>0){
+    const lc=el("div",{className:"card",style:{
+      background:isGreen?"linear-gradient(135deg,rgba(0,166,81,.06),rgba(0,166,81,.02))":overLim?"linear-gradient(135deg,rgba(220,53,69,.06),rgba(220,53,69,.02))":C.white,
+      border:isGreen?"1px solid rgba(0,166,81,.2)":overLim?"1px solid rgba(220,53,69,.2)":"1px solid "+C.border,
+      boxShadow:isGreen?"0 4px 20px rgba(0,166,81,.1)":overLim?"0 4px 20px rgba(220,53,69,.08)":"0 2px 8px rgba(0,0,0,.04)"
+    }});
+    const tr=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}});
+    tr.appendChild(el("div",{style:{display:"flex",alignItems:"center",gap:"8px"}},[
+      el("span",{style:{fontSize:"20px"}},isGreen?"🟢":overLim?"🔴":"⚪"),
+      el("span",{style:{fontSize:"13px",fontWeight:"700",color:isGreen?C.green:overLim?C.red:C.text}},"Bugünkü Harcama")
+    ]));
+    if(streak>0){
+      tr.appendChild(el("div",{style:{display:"flex",alignItems:"center",gap:"4px",padding:"4px 10px",borderRadius:"20px",background:C.goldBg,border:"1px solid rgba(245,158,11,.2)"}},[
+        el("span",{style:{fontSize:"14px"}},"🔥"),
+        el("span",{style:{fontSize:"12px",fontWeight:"700",color:C.gold}},streak+" gün")
+      ]));
+    }
+    lc.appendChild(tr);
+    lc.appendChild(el("div",{style:{display:"flex",alignItems:"baseline",gap:"8px",marginBottom:"12px"}},[
+      el("span",{style:{fontSize:"34px",fontWeight:"800",letterSpacing:"-1px",color:isGreen?C.green:overLim?C.red:C.text}},fmt(todayT)),
+      el("span",{style:{fontSize:"14px",color:C.gray}},"/ "+fmt(state.dailyLimit))
+    ]));
+    const pb=el("div",{style:{height:"10px",borderRadius:"5px",background:"#E8ECF1",overflow:"hidden"}});
+    pb.appendChild(el("div",{style:{width:Math.min(todayPct,100)+"%",height:"100%",borderRadius:"5px",
+      background:todayPct<=60?"linear-gradient(90deg,#008C44,#00A651)":todayPct<=85?"linear-gradient(90deg,#E8964A,#D4A843)":"linear-gradient(90deg,#C0392B,#DC3545)",
+      transition:"all .5s"}}));
+    lc.appendChild(pb);
+    lc.appendChild(el("div",{style:{display:"flex",justifyContent:"space-between",marginTop:"8px"}},[
+      el("span",{style:{fontSize:"12px",color:C.gray}},isGreen?"✨ Limitin altındasın, harika!":overLim?"⚠️ Limiti aştın!":"%"+Math.round(todayPct)+" kullanıldı"),
+      el("span",{style:{fontSize:"12px",color:isGreen?C.green:C.gray,fontWeight:"600"}},"Kalan: "+fmt(Math.max(0,state.dailyLimit-todayT)))
+    ]));
+    app.appendChild(lc);
+  }
+
+  // Balance
+  const bc=el("div",{className:"card",style:{background:"linear-gradient(135deg,rgba(0,166,81,.08),rgba(0,114,188,.06))",border:"1px solid rgba(0,166,81,.18)",boxShadow:"0 4px 16px rgba(0,166,81,.08)"}});
+  bc.appendChild(el("div",{className:"label",style:{color:C.green}},"Aylık Bakiye"));
+  bc.appendChild(el("div",{style:{fontSize:"30px",fontWeight:"700",letterSpacing:"-1px",color:bal>=0?C.green:C.red,marginBottom:"4px"}},fmt(bal)));
+  bc.appendChild(el("div",{style:{display:"flex",gap:"12px",marginTop:"14px"}},[
+    el("div",{style:{flex:"1",padding:"14px",borderRadius:"12px",background:"rgba(0,166,81,.06)",border:"1px solid rgba(0,166,81,.12)"}},[el("div",{style:{fontSize:"11px",color:C.green,marginBottom:"4px"}},"Gelir"),el("div",{style:{fontSize:"17px",fontWeight:"700",color:C.green}},"+"+fmt(totI))]),
+    el("div",{style:{flex:"1",padding:"14px",borderRadius:"12px",background:"rgba(0,114,188,.06)",border:"1px solid rgba(0,114,188,.12)"}},[el("div",{style:{fontSize:"11px",color:C.blue,marginBottom:"4px"}},"Gider"),el("div",{style:{fontSize:"17px",fontWeight:"700",color:C.red}},"-"+fmt(totE))])
+  ]));
+  app.appendChild(bc);
+
+  // Vice
+  if(viceT>0){
+    const vc=el("div",{className:"card",style:{padding:"16px 20px",background:"rgba(220,53,69,.04)",border:"1px solid rgba(220,53,69,.12)"}});
+    vc.appendChild(el("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between"}},[
+      el("div",{style:{display:"flex",alignItems:"center",gap:"10px"}},[
+        el("span",{style:{fontSize:"22px"}},"🚬"),
+        el("div",null,[el("div",{style:{fontSize:"13px",fontWeight:"700",color:C.red}},"İçki & Sigara"),el("div",{style:{fontSize:"11px",color:C.gray}},"Bu ay faydasız harcama")])
+      ]),
+      el("div",{style:{fontSize:"20px",fontWeight:"800",color:C.red}},fmt(viceT))
+    ]));
+    if(viceFree>0)vc.appendChild(el("div",{style:{marginTop:"8px",fontSize:"12px",color:C.green}},"🌿 "+viceFree+" gündür sıfır harcama — devam et!"));
+    app.appendChild(vc);
+  }
+
+  // Savings
+  if(state.savingsGoal>0){
+    const sg=el("div",{className:"card"});
+    sg.appendChild(el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"10px"}},[
+      el("div",{className:"label"},"Birikim Hedefi"),
+      el("span",{style:{fontSize:"13px",color:savPct>=100?C.gold:C.green,fontWeight:"700"}},(savPct>=100?"🏆 ":"")+Math.round(Math.min(savPct,999))+"%")
+    ]));
+    const pb=el("div",{style:{height:"8px",borderRadius:"4px",background:"#E8ECF1",overflow:"hidden"}});
+    pb.appendChild(el("div",{style:{width:Math.min(savPct,100)+"%",height:"100%",borderRadius:"4px",
+      background:savPct>=100?"linear-gradient(90deg,#F59E0B,#D97706)":"linear-gradient(90deg,#008C44,#00A651)",transition:"width .5s"}}));
+    sg.appendChild(pb);
+    sg.appendChild(el("div",{style:{fontSize:"12px",color:C.gray,marginTop:"6px"}},fmt(Math.max(0,bal))+" / "+fmt(state.savingsGoal)));
+    app.appendChild(sg);
+  }
+
+  // Expense breakdown
+  const expCat={};me.filter(e=>e.type==="expense").forEach(e=>{expCat[e.catId]=(expCat[e.catId]||0)+e.amount});
+  if(Object.keys(expCat).length>0){
+    const ec=el("div",{className:"card"});
+    ec.appendChild(el("div",{className:"label",style:{marginBottom:"14px"}},"Gider Dağılımı"));
+    Object.entries(expCat).sort((a,b)=>b[1]-a[1]).forEach(([cid,tot])=>{
+      const cat=catInfo(cid);const pct=totE>0?(tot/totE)*100:0;
+      const r=el("div",{style:{marginBottom:"10px"}});
+      r.appendChild(el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"4px"}},[
+        el("span",{style:{fontSize:"13px",color:C.text}},cat.icon+" "+cat.label),
+        el("span",{style:{fontSize:"13px",fontWeight:"600",color:cat.warn?C.red:C.text}},fmt(tot))
+      ]));
+      const bar=el("div",{style:{height:"6px",borderRadius:"3px",background:"#E8ECF1",overflow:"hidden"}});
+      bar.appendChild(el("div",{style:{width:pct+"%",height:"100%",borderRadius:"3px",background:cat.color}}));
+      r.appendChild(bar);ec.appendChild(r);
+    });
+    app.appendChild(ec);
+  }
+
+  // Recent
+  const rc=el("div",{className:"card"});
+  rc.appendChild(el("div",{className:"label",style:{marginBottom:"10px"}},"Son İşlemler"));
+  const recent=[...state.entries].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,7);
+  if(!recent.length){
+    rc.appendChild(el("div",{style:{textAlign:"center",padding:"20px 0",color:C.gray,fontSize:"14px"},innerHTML:"Henüz kayıt yok.<br>+ butonuyla başla!"}));
+  }else{
+    recent.forEach(e=>{
+      const cat=catInfo(e.catId);const d=new Date(e.date);
+      const row=el("div",{className:"entry-row"});
+      row.appendChild(el("div",{style:{width:"38px",height:"38px",borderRadius:"10px",background:cat.color+"15",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"18px",flexShrink:"0"}},cat.icon));
+      const mid=el("div",{style:{flex:"1",minWidth:"0"}});
+      mid.appendChild(el("div",{style:{fontSize:"14px",fontWeight:"600",color:C.text,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},cat.label+(e.note?" · "+e.note:"")));
+      mid.appendChild(el("div",{style:{fontSize:"11px",color:C.gray}},d.getDate()+" "+MO[d.getMonth()]+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")));
+      row.appendChild(mid);
+      row.appendChild(el("div",{style:{fontSize:"15px",fontWeight:"700",color:e.type==="income"?C.green:C.red,flexShrink:"0"}},(e.type==="income"?"+":"-")+fmt(e.amount)));
+      row.appendChild(el("button",{style:{background:"none",border:"none",color:"#CCC",cursor:"pointer",fontSize:"14px",padding:"4px"},onClick:async()=>{
+        if(confirm("Bu kaydı silmek istiyor musun?")){await cloudDelete(e.id);state.entries=state.entries.filter(x=>x.id!==e.id);render();}
+      }},"✕"));
+      rc.appendChild(row);
+    });
+  }
+  app.appendChild(rc);
+
+  app.appendChild(el("div",{style:{textAlign:"center",padding:"8px 16px 16px"}},
+    el("button",{style:{background:C.bg,border:"1px solid "+C.border,borderRadius:"10px",padding:"10px 20px",color:C.gray,fontSize:"13px",cursor:"pointer",fontFamily:"inherit"},onClick:async()=>{
+      syncStatus="loading";render();const res=await cloudGetAll();if(res.success)state.entries=res.entries;render();
+    }},"🔄 Verileri Yenile")
+  ));
+  app.appendChild(el("div",{style:{height:"20px"}}));
+}
+
+// ===== ADD =====
+function renderAdd(app,now,todayT,viceT,viceFree){
+  const toggle=el("div",{className:"type-toggle"});
+  ["expense","income"].forEach(t=>{
+    toggle.appendChild(el("button",{className:"type-btn",style:{
+      background:entryType===t?(t==="expense"?"rgba(220,53,69,.08)":"rgba(0,166,81,.08)"):"transparent",
+      color:entryType===t?(t==="expense"?C.red:C.green):C.gray
+    },onClick:()=>{entryType=t;selCat=null;render()}},t==="expense"?"Gider":"Gelir"));
+  });
+  app.appendChild(toggle);
+
+  const cs=el("div",{style:{padding:"0 16px 16px"}});
+  cs.appendChild(el("div",{className:"label",style:{marginBottom:"10px"}},"Kategori Seç"));
+  const cg=el("div",{style:{display:"flex",flexWrap:"wrap",gap:"8px"}});
+  CATS[entryType].forEach(cat=>{
+    const isSel=selCat===cat.id;
+    cg.appendChild(el("button",{className:"cat-btn"+(isSel?(cat.warn?" sel-warn":" sel"):""),onClick:()=>{selCat=cat.id;render()}},[
+      el("span",{style:{fontSize:"22px"}},cat.icon),
+      el("span",{style:{fontSize:"11px",fontWeight:"600",color:isSel?(cat.warn?C.red:C.green):C.gray}},cat.label)
+    ]));
+  });
+  cs.appendChild(cg);app.appendChild(cs);
+
+  if(selCat){
+    const form=el("div",{style:{padding:"0 16px",animation:"fadeIn .2s ease"}});
+    if(selCat==="icki_sigara"){
+      form.appendChild(el("div",{style:{padding:"10px 14px",borderRadius:"10px",marginBottom:"12px",background:"rgba(220,53,69,.05)",border:"1px solid rgba(220,53,69,.12)",fontSize:"12px",color:C.red},
+        innerHTML:"🚬 Bu ay İçki & Sigara: <strong>"+fmt(viceT)+"</strong>"+(viceFree>0?' · <span style="color:'+C.green+'">🌿 '+viceFree+" gün temiz</span>":"")}));
+    }
+    form.appendChild(el("div",{className:"label",style:{marginBottom:"8px"}},"Tutar (₺)"));
+    const inp=el("input",{className:"input",type:"number",inputMode:"decimal",placeholder:"0",id:"amt-input"});
+    form.appendChild(inp);
+    setTimeout(()=>{const i=document.getElementById("amt-input");if(i)i.focus()},100);
+    form.appendChild(el("div",{style:{marginTop:"12px"}},[
+      el("div",{className:"label",style:{marginBottom:"8px"}},"Not (opsiyonel)"),
+      el("input",{className:"input input-sm",type:"text",placeholder:"örn: Opet Akhisar",id:"note-input"})
+    ]));
+    const qr=el("div",{style:{display:"flex",gap:"8px",marginTop:"12px",flexWrap:"wrap"}});
+    (entryType==="expense"?[25,50,100,200,500]:[1000,5000,10000,25000]).forEach(v=>{
+      qr.appendChild(el("button",{className:"quick-btn",onClick:()=>{document.getElementById("amt-input").value=v}},fmt(v)));
+    });
+    form.appendChild(qr);
+    const wa=el("div",{id:"limit-warn",style:{marginTop:"12px"}});form.appendChild(wa);
+
+    form.appendChild(el("button",{className:"btn-primary",style:{
+      marginTop:"20px",
+      background:entryType==="expense"?(selCat==="icki_sigara"?"linear-gradient(135deg,#DC3545,#C0392B)":"linear-gradient(135deg,#E85D4A,#D04A38)"):"linear-gradient(135deg,#00A651,#008C44)",
+      boxShadow:entryType==="expense"?"0 4px 12px rgba(220,53,69,.25)":"0 4px 12px rgba(0,166,81,.25)"
+    },onClick:async()=>{
+      if(saving)return;const amt=parseFloat(document.getElementById("amt-input").value);
+      const note=(document.getElementById("note-input").value||"").trim();
+      if(!selCat||isNaN(amt)||amt<=0)return;saving=true;
+      const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:entryType,catId:selCat,amount:amt,note,date:new Date().toISOString()};
+      state.entries.push(entry);checkAchievements();
+      await cloudAdd(entry);await cloudSaveSettings({unlockedAchievements:state.unlockedAchievements,streakRecord:state.streakRecord});
+      saving=false;selCat=null;view="home";
+      const ov=el("div",{className:"overlay"});
+      ov.appendChild(el("div",{style:{animation:"pop .4s ease",textAlign:"center"}},[
+        el("div",{style:{fontSize:"56px",marginBottom:"8px"}},"✓"),
+        el("div",{style:{fontSize:"18px",fontWeight:"700",color:C.green}},"Kaydedildi!")
+      ]));
+      document.getElementById("app").appendChild(ov);setTimeout(()=>render(),700);
+    }},entryType==="expense"?"Gider Ekle":"Gelir Ekle"));
+
+    if(entryType==="expense"&&state.dailyLimit>0){
+      inp.addEventListener("input",()=>{
+        const v=parseFloat(inp.value);const w=document.getElementById("limit-warn");if(!w)return;w.innerHTML="";
+        if(!isNaN(v)&&v>0&&todayT+v>state.dailyLimit){
+          w.appendChild(el("div",{style:{padding:"8px 12px",borderRadius:"8px",background:"rgba(220,53,69,.05)",border:"1px solid rgba(220,53,69,.12)",fontSize:"12px",color:"#E8964A"}},"⚠️ Bu harcamayla bugünkü limitini aşarsın: "+fmt(todayT+v)+" / "+fmt(state.dailyLimit)));
+        }
+      });
+    }
+    app.appendChild(form);
+  }
+  app.appendChild(el("div",{style:{height:"20px"}}));
+}
+
+// ===== STATS =====
+function renderStats(app,now,sy,sm,me,totI,totE,viceT,streak,savPct){
+  const daysN=dim(sy,sm-1);const dailyD={};
+  me.forEach(e=>{const day=new Date(e.date).getDate();if(!dailyD[day])dailyD[day]={i:0,e:0};dailyD[day][e.type==="income"?"i":"e"]+=e.amount});
+  const maxB=Math.max(1,...Array.from({length:daysN},(_,i)=>{const d=dailyD[i+1];return d?d.e:0}));
+
+  const ch=el("div",{className:"card"});
+  ch.appendChild(el("div",{className:"label",style:{marginBottom:"14px"}},"Günlük Harcama"));
+  const bars=el("div",{style:{display:"flex",alignItems:"flex-end",gap:"2px",height:"100px"}});
+  for(let i=0;i<daysN;i++){
+    const d=dailyD[i+1];const h=d?(d.e/maxB)*80:0;
+    const isToday=sy===now.getFullYear()&&sm-1===now.getMonth()&&i+1===now.getDate();
+    const over=state.dailyLimit>0&&d&&d.e>state.dailyLimit;
+    const col=el("div",{className:"bar-col"});
+    col.appendChild(el("div",{style:{width:"100%",maxWidth:"12px",height:Math.max(h,2)+"px",borderRadius:"3px",background:isToday?C.green:over?C.red:h>0?C.blue+"88":"#E8ECF1"}}));
+    if((i+1)%5===0)col.appendChild(el("span",{style:{fontSize:"9px",color:"#BBB",marginTop:"3px"}},String(i+1)));
+    bars.appendChild(col);
+  }
+  ch.appendChild(bars);
+  if(state.dailyLimit>0)ch.appendChild(el("div",{style:{marginTop:"8px",fontSize:"11px",color:C.gray},innerHTML:"🟢 Limit altı &nbsp; <span style='color:"+C.red+"'>🔴 Limit üstü</span>"}));
+  app.appendChild(ch);
+
+  const ms=el("div",{className:"card"});
+  ms.appendChild(el("div",{className:"label",style:{marginBottom:"14px"}},"Aylık Özet"));
+  const grid=el("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px"}});
+  [[totI,"Toplam Gelir",C.greenBg,C.green],[totE,"Toplam Gider",C.redBg,C.red],[viceT,"🚬 İçki & Sigara","rgba(220,53,69,.04)",C.red],[me.filter(e=>e.type==="expense").length>0?totE/Math.min(now.getDate(),daysN):0,"Günlük Ort. Gider",C.bg,C.text]].forEach(([v,l,bg,c])=>{
+    grid.appendChild(el("div",{style:{padding:"14px",borderRadius:"10px",background:bg}},[
+      el("div",{style:{fontSize:"11px",color:C.gray,marginBottom:"4px"}},l),
+      el("div",{style:{fontSize:"20px",fontWeight:"700",color:c}},fmt(v))
+    ]));
+  });
+  ms.appendChild(grid);app.appendChild(ms);
+
+  const ac=el("div",{className:"card"});
+  ac.appendChild(el("div",{className:"label",style:{marginBottom:"14px"}},"Başarılar"));
+  const ag=el("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px"}});
+  ACHV.forEach(a=>{
+    const u=(state.unlockedAchievements||[]).includes(a.id);
+    ag.appendChild(el("div",{className:"achieve-card"+(u?" unlocked":"")},[
+      el("div",{style:{fontSize:"24px",marginBottom:"4px"}},a.icon),
+      el("div",{style:{fontSize:"12px",fontWeight:"700",color:u?C.green:"#CCC"}},a.label),
+      el("div",{style:{fontSize:"10px",color:C.gray,marginTop:"2px"}},a.desc)
+    ]));
+  });
+  ac.appendChild(ag);
+  if(streak>0){
+    const sb=el("div",{style:{marginTop:"14px",padding:"12px",borderRadius:"10px",background:C.goldBg,border:"1px solid rgba(245,158,11,.15)",textAlign:"center"}});
+    sb.appendChild(el("div",{style:{fontSize:"12px",color:C.gold,fontWeight:"700"}},"🔥 Mevcut Seri: "+streak+" gün"));
+    if((state.streakRecord||0)>streak)sb.appendChild(el("div",{style:{fontSize:"11px",color:C.gray,marginTop:"2px"}},"Rekor: "+state.streakRecord+" gün"));
+    ac.appendChild(sb);
+  }
+  app.appendChild(ac);app.appendChild(el("div",{style:{height:"20px"}}));
+}
+
+// ===== SETTINGS =====
+function renderSettings(app){
+  const lc=el("div",{className:"card"});
+  lc.appendChild(el("div",{className:"label",style:{marginBottom:"14px"}},"Günlük Harcama Limiti"));
+  const lr=el("div",{style:{display:"flex",gap:"8px",alignItems:"center"}});
+  lr.appendChild(el("input",{className:"input",type:"number",inputMode:"numeric",placeholder:"Günlük limit (₺)",value:state.dailyLimit||"",id:"limit-inp",style:{flex:"1"}}));
+  lr.appendChild(el("button",{className:"btn-primary",style:{width:"auto",padding:"14px 20px"},onClick:async()=>{
+    const v=parseFloat(document.getElementById("limit-inp").value);if(!isNaN(v)&&v>=0){state.dailyLimit=v;await cloudSaveSettings({dailyLimit:v});render();}
+  }},"Kaydet"));
+  lc.appendChild(lr);
+  if(state.dailyLimit>0)lc.appendChild(el("div",{style:{fontSize:"13px",color:C.gray,marginTop:"8px"}},"Mevcut limit: "+fmt(state.dailyLimit)+" / gün"));
+  const qr=el("div",{style:{display:"flex",gap:"8px",marginTop:"10px",flexWrap:"wrap"}});
+  [100,200,300,500].forEach(v=>{qr.appendChild(el("button",{className:"quick-btn"+(state.dailyLimit===v?" sel":""),onClick:async()=>{state.dailyLimit=v;await cloudSaveSettings({dailyLimit:v});render();}},fmt(v)));});
+  lc.appendChild(qr);app.appendChild(lc);
+
+  const sc=el("div",{className:"card"});
+  sc.appendChild(el("div",{className:"label",style:{marginBottom:"14px"}},"Aylık Birikim Hedefi"));
+  const sr=el("div",{style:{display:"flex",gap:"8px",alignItems:"center"}});
+  sr.appendChild(el("input",{className:"input",type:"number",inputMode:"numeric",placeholder:"Aylık hedef (₺)",value:state.savingsGoal||"",id:"goal-inp",style:{flex:"1"}}));
+  sr.appendChild(el("button",{className:"btn-primary",style:{width:"auto",padding:"14px 20px"},onClick:async()=>{
+    const v=parseFloat(document.getElementById("goal-inp").value);if(!isNaN(v)&&v>=0){state.savingsGoal=v;await cloudSaveSettings({savingsGoal:v});render();}
+  }},"Kaydet"));
+  sc.appendChild(sr);
+  if(state.savingsGoal>0)sc.appendChild(el("div",{style:{fontSize:"13px",color:C.gray,marginTop:"8px"}},"Mevcut hedef: "+fmt(state.savingsGoal)+" / ay"));
+  app.appendChild(sc);
+
+  const dc=el("div",{className:"card"});
+  dc.appendChild(el("div",{className:"label",style:{marginBottom:"14px"}},"Veri Yönetimi"));
+  dc.appendChild(el("div",{style:{fontSize:"13px",color:C.gray,marginBottom:"8px"}},"Toplam "+state.entries.length+" kayıt"));
+  dc.appendChild(el("div",{style:{fontSize:"12px",color:C.green,marginBottom:"12px"},innerHTML:"☁️ Veriler Google Sheets'te saklanıyor — tüm cihazlardan erişilebilir"}));
+  app.appendChild(dc);app.appendChild(el("div",{style:{height:"20px"}}));
+}
+
+async function init(){
+  selMonth=mkey(new Date());syncStatus="loading";
+  try{
+    const [eR,sR]=await Promise.all([cloudGetAll(),cloudGetSettings()]);
+    if(eR.success)state.entries=eR.entries;
+    if(sR.success){state.dailyLimit=sR.dailyLimit||0;state.savingsGoal=sR.savingsGoal||0;state.unlockedAchievements=sR.unlockedAchievements||[];state.streakRecord=sR.streakRecord||0;}
+    syncStatus="ok";
+  }catch(e){syncStatus="error";console.error("Init error:",e);}
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>
