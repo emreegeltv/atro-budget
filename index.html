@@ -43,7 +43,7 @@ input:focus{border-color:#00A651!important;outline:none}
 .cat-btn{padding:12px 14px;border-radius:12px;border:1px solid #E0E4EA;background:#F5F7FA;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .15s;min-width:72px}
 .cat-btn.sel{border:2px solid #00A651;background:rgba(0,166,81,.1)}
 .cat-btn.sel-warn{border:2px solid #DC3545;background:rgba(220,53,69,.08)}
-.nav{position:sticky;bottom:0;display:flex;justify-content:space-around;padding:12px 8px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:2px solid transparent;border-image:linear-gradient(90deg,#00A651,#0072BC) 1;box-shadow:0 -4px 12px rgba(0,0,0,.04)}
+.nav{position:sticky;top:0;z-index:50;display:flex;justify-content:space-around;padding:10px 8px;background:#fff;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,#00A651,#0072BC) 1;box-shadow:0 4px 12px rgba(0,0,0,.04)}
 .nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:#8C8C8C;cursor:pointer;font-size:11px;font-weight:500;padding:4px 12px;transition:color .2s;font-family:inherit}
 .nav-btn.active{color:#00A651;font-weight:700}
 .nav-btn .icon{font-size:20px}
@@ -241,6 +241,15 @@ function render(){
   else if(view==="stats")renderStats(app,now,sy,sm,me,totI,totE,viceT,streak,savPct);
   else if(view==="settings")renderSettings(app);
 
+  // Nav - TOP position, right after header
+  const nav=el("div",{className:"nav"});
+  [{id:"home",icon:"🏠",label:"Ana Sayfa"},{id:"add",icon:"➕",label:"Ekle"},{id:"stats",icon:"📊",label:"İstatistik"},{id:"settings",icon:"⚙️",label:"Ayarlar"}].forEach(t=>{
+    nav.appendChild(el("button",{className:"nav-btn"+(view===t.id?" active":""),onClick:()=>{view=t.id;render()}},[
+      el("span",{className:"icon"},t.icon),el("span",null,t.label)
+    ]));
+  });
+  app.appendChild(nav);
+
   if(newAchieve){
     app.appendChild(el("div",{className:"achievement-popup"},[
       el("span",{style:{fontSize:"36px"}},newAchieve.icon),
@@ -251,14 +260,6 @@ function render(){
       ])
     ]));
   }
-
-  const nav=el("div",{className:"nav"});
-  [{id:"home",icon:"🏠",label:"Ana Sayfa"},{id:"add",icon:"➕",label:"Ekle"},{id:"stats",icon:"📊",label:"İstatistik"},{id:"settings",icon:"⚙️",label:"Ayarlar"}].forEach(t=>{
-    nav.appendChild(el("button",{className:"nav-btn"+(view===t.id?" active":""),onClick:()=>{view=t.id;render()}},[
-      el("span",{className:"icon"},t.icon),el("span",null,t.label)
-    ]));
-  });
-  app.appendChild(nav);
 }
 
 // ===== HOME =====
@@ -391,7 +392,7 @@ function renderHome(app,now,sy,sm,me,totI,totE,bal,todayT,underLim,overLim,today
       syncStatus="loading";render();const res=await cloudGetAll();if(res.success)state.entries=res.entries;render();
     }},"🔄 Verileri Yenile")
   ));
-  app.appendChild(el("div",{style:{height:"80px"}}));
+  app.appendChild(el("div",{style:{height:"20px"}}));
 }
 
 // ===== ADD =====
@@ -468,7 +469,7 @@ function renderAdd(app,now,todayT,viceT,viceFree){
     }
     app.appendChild(form);
   }
-  app.appendChild(el("div",{style:{height:"80px"}}));
+  app.appendChild(el("div",{style:{height:"20px"}}));
 }
 
 // ===== STATS =====
@@ -522,7 +523,7 @@ function renderStats(app,now,sy,sm,me,totI,totE,viceT,streak,savPct){
     if((state.streakRecord||0)>streak)sb.appendChild(el("div",{style:{fontSize:"11px",color:C.gray,marginTop:"2px"}},"Rekor: "+state.streakRecord+" gün"));
     ac.appendChild(sb);
   }
-  app.appendChild(ac);app.appendChild(el("div",{style:{height:"80px"}}));
+  app.appendChild(ac);app.appendChild(el("div",{style:{height:"20px"}}));
 }
 
 // ===== SETTINGS =====
@@ -555,7 +556,7 @@ function renderSettings(app){
   dc.appendChild(el("div",{className:"label",style:{marginBottom:"14px"}},"Veri Yönetimi"));
   dc.appendChild(el("div",{style:{fontSize:"13px",color:C.gray,marginBottom:"8px"}},"Toplam "+state.entries.length+" kayıt"));
   dc.appendChild(el("div",{style:{fontSize:"12px",color:C.green,marginBottom:"12px"},innerHTML:"☁️ Veriler Google Sheets'te saklanıyor — tüm cihazlardan erişilebilir"}));
-  app.appendChild(dc);app.appendChild(el("div",{style:{height:"80px"}}));
+  app.appendChild(dc);app.appendChild(el("div",{style:{height:"20px"}}));
 }
 
 async function init(){
